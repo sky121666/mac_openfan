@@ -138,11 +138,7 @@ func sample(_ groups: [SensorGroup]) -> (readings: [String: Double], temps: [Str
     let readings = readTemperatures(groups.flatMap(\.keys) + motherboardKeys)
     var temps: [String: Double] = [:]
     for group in groups {
-        var values = group.keys.compactMap { readings[$0] }
-        if values.count >= 3 {
-            let sorted = values.sorted(), median = sorted[sorted.count / 2]
-            values = values.filter { $0 >= median - 25 && $0 <= median + 40 }
-        }
+        let values = temperatureValues(group: group, readings: readings)
         guard !values.isEmpty else { continue }
         temps[group.name] = group.mode == .max ? values.max()! : values.reduce(0, +) / Double(values.count)
     }
@@ -276,7 +272,10 @@ func run(_ options: Options) -> Int32 {
             do {
                 let fan = try smc.fanInfo(config.fanIndex)
                 let sample = sample(config.groups)
-                shared.withLock { shared.fan = fan; shared.displayTemps = sample.temps }
+                shared.withLock {
+                    shared.fan = fan
+                    for (name, temp) in sample.temps { shared.displayTemps[name] = temp }
+                }
                 switch mode {
                 case .fixed(let fixed):
                     try applyTarget(config.fanIndex, fixed, fan)

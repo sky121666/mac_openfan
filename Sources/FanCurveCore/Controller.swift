@@ -66,20 +66,8 @@ public final class FanCurveController {
         var allValues: [Double] = []
 
         for group in config.groups {
-            var values: [Double] = []
-            for key in group.keys {
-                if let raw = readings[key], raw.isFinite, raw > -20, raw < 150 {
-                    values.append(raw)
-                }
-            }
+            let values = temperatureValues(group: group, readings: readings)
             guard !values.isEmpty else { continue }
-            // Drop impossible outliers such as a disconnected sensor reading 2.4C
-            // in a group whose other members are around 60C.
-            if values.count >= 3 {
-                let sorted = values.sorted()
-                let median = sorted[sorted.count / 2]
-                values = values.filter { $0 >= median - 25 && $0 <= median + 40 }
-            }
             allValues.append(contentsOf: values)
             switch group.mode {
             case .max:

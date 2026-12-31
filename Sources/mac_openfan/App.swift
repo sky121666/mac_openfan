@@ -73,11 +73,16 @@ final class FanApplication: NSObject, NSApplicationDelegate {
             source = saved
         }
         fanMenu = makeMenu()
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        // Fixed width keeps neighboring menu extras still when digits change.
+        statusItem = NSStatusBar.system.statusItem(withLength: 83)
         statusItem?.menu = fanMenu
         statusItem?.button?.image = NSImage(systemSymbolName: "fan", accessibilityDescription: nil)
         statusItem?.button?.imagePosition = .imageLeft
         statusItem?.button?.toolTip = "mac_openfan"
+        if let button = statusItem?.button {
+            let size = button.font?.pointSize ?? NSFont.systemFontSize
+            button.font = NSFont.monospacedDigitSystemFont(ofSize: size, weight: .regular)
+        }
         updateInterface()
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
@@ -248,7 +253,7 @@ final class FanApplication: NSObject, NSApplicationDelegate {
 
     private func updateInterface() {
         updateMenuChecks()
-        statusItem?.button?.title = temperature(source).map { String(format: "%.1f°", $0) } ?? "--.-°"
+        statusItem?.button?.title = temperatureTitle(temperature(source))
         guard let mode = status["mode"] as? String, mode != "offline" else {
             statusMenuItem?.title = L("offline")
             return
@@ -260,5 +265,10 @@ final class FanApplication: NSObject, NSApplicationDelegate {
         }
         let label = mode == "fixed" ? L("fixedShort") : L("autoShort")
         statusMenuItem?.title = "\(label) · \(rpm) RPM"
+    }
+
+    private func temperatureTitle(_ value: Double?) -> String {
+        let title = value.map { String(format: "%5.1f°", $0) } ?? " --.-°"
+        return title.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 }

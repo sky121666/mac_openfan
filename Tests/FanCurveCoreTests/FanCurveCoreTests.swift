@@ -117,6 +117,23 @@ final class FanCurveCoreTests: XCTestCase {
         XCTAssertNotEqual(decision.action, .emergency)
     }
 
+    func testStoppedCoreSentinelsDoNotDragDownCpuAverage() {
+        var config = makeConfig()
+        config.groups = [SensorGroup(
+            name: "cpu",
+            keys: ["Tp01", "Tp0H", "Tp0P", "Tp0X", "Tp1j", "Tp1z"],
+            mode: .average
+        )]
+        let controller = FanCurveController(config: config)
+        let readings: [String: Double] = [
+            "Tp01": 2.3, "Tp0H": 2.3, "Tp0P": 2.3, "Tp0X": 2.3,
+            "Tp1j": 60, "Tp1z": 60,
+        ]
+        let decision = controller.update(readings: readings, fanMin: 1000, fanMax: 4900,
+                                         actualRPM: 1000, now: 100)
+        XCTAssertEqual(decision.groupTempsC["cpu"] ?? -1, 60, accuracy: 0.001)
+    }
+
     func testValidationRejectsBadCurve() {
         var config = makeConfig()
         config.curve = [CurvePoint(tempC: 80, rpm: 3000), CurvePoint(tempC: 70, rpm: 2000)]
