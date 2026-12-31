@@ -54,15 +54,16 @@ fanctl fixed 3000
 
 ## Free installer distribution
 
-GitHub Releases provides the directly installable `mac_openfan-0.1.0.pkg` macOS Installer package. Its ad-hoc signed App, `fancurved`, and `fanctl` are universal binaries containing both Intel x86_64 and Apple Silicon arm64 slices, so no architecture-specific download is needed. No paid Apple Developer Program is required. Download it and double-click the pkg to install. If macOS marks the pkg as “untrusted” or “from an unidentified developer”, confirm its source first. If you trust it yourself, right-click the pkg and choose “Open”, or clear the quarantine with code:
+GitHub Releases provides two separate macOS Installer packages: `mac_openfan-0.1.0-arm64.pkg` for Apple Silicon and `mac_openfan-0.1.0-x86_64.pkg` for Intel Macs. Choose the package matching your Mac architecture. Each package contains the ad-hoc signed App, `fancurved`, and `fanctl`, without a paid Apple Developer Program. Download and double-click the appropriate pkg to install. If macOS marks the pkg as “untrusted” or “from an unidentified developer”, confirm its source first. If you trust it yourself, right-click the pkg and choose “Open”, or clear the quarantine with code:
 
 ```bash
-xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0.pkg
+xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0-arm64.pkg
+xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0-x86_64.pkg
 # If the App is still blocked after installation:
 xattr -dr com.apple.quarantine /Applications/mac_openfan.app
 ```
 
-Full Developer ID signing and notarization still require a paid developer account; the free pkg option retains the quarantine limitation above.
+Full Developer ID signing and notarization still require a paid developer account; the free pkg option retains the quarantine limitation above. When clearing the pkg quarantine, run only the xattr command matching your Mac architecture.
 
 ## Hardware compatibility
 

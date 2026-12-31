@@ -54,15 +54,16 @@ fanctl fixed 3000
 
 ## 無料のインストーラー配布
 
-GitHub Releases で直接インストールできる `mac_openfan-0.1.0.pkg`（macOS Installer パッケージ）を配布します。ad-hoc 署名済みの App、`fancurved`、`fanctl` は Intel x86_64 と Apple Silicon arm64 の両方を含む universal バイナリなので、Mac のアーキテクチャ別にダウンロードする必要はありません。有料の Apple Developer Program も不要です。ダウンロード後、pkg をダブルクリックしてインストールしてください。pkg が macOS から「信頼できない」または「未確認の開発者から」表示された場合は、まず出所を確認してください。自分で信頼する場合は、pkg を右クリックして「開く」を選択するか、次のコードで quarantine を解除します。
+GitHub Releases で直接インストールできる 2 つの macOS Installer パッケージを配布します。Apple Silicon 用は `mac_openfan-0.1.0-arm64.pkg`、Intel Mac 用は `mac_openfan-0.1.0-x86_64.pkg` です。Mac のアーキテクチャに合った pkg を選択してください。各 pkg には ad-hoc 署名済みの App、`fancurved`、`fanctl` が含まれ、有料の Apple Developer Program は不要です。ダウンロード後、対応する pkg をダブルクリックしてインストールしてください。pkg が macOS から「信頼できない」または「未確認の開発者から」表示された場合は、まず出所を確認してください。自分で信頼する場合は、pkg を右クリックして「開く」を選択するか、次のコードで quarantine を解除します。
 
 ```bash
-xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0.pkg
+xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0-arm64.pkg
+xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0-x86_64.pkg
 # インストール後も App がブロックされる場合:
 xattr -dr com.apple.quarantine /Applications/mac_openfan.app
 ```
 
-完全な Developer ID 署名と公証には有料の開発者アカウントが必要です。無料の pkg 配布では上記の quarantine 制限が残ります。
+完全な Developer ID 署名と公証には有料の開発者アカウントが必要です。無料の pkg 配布では上記の quarantine 制限が残ります。pkg の quarantine を解除するときは、Mac のアーキテクチャに合った 1 つの xattr コマンドだけを実行してください。
 
 ## ハードウェア互換性
 

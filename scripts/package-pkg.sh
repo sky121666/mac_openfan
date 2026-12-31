@@ -1,48 +1,39 @@
 #!/bin/bash
 set -euo pipefail
 
-# Build a single macOS Installer package; GitHub Releases cannot upload an .app directory.
+# Build separate Intel and Apple Silicon Installer packages.
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 export COPYFILE_DISABLE=1
 
 VERSION="0.1.0"
-PKG_NAME="mac_openfan-${VERSION}.pkg"
 ARM_BUILD="$ROOT/dist/build-arm64"
 X86_BUILD="$ROOT/dist/build-x86_64"
 UNIVERSAL="$ROOT/dist/universal"
-PAYLOAD="$ROOT/dist/pkg-root"
 SCRIPTS="$ROOT/dist/pkg-scripts"
-PKG="$ROOT/dist/$PKG_NAME"
 
-rm -rf "$ARM_BUILD" "$X86_BUILD" "$UNIVERSAL" \
-    "$PAYLOAD" "$SCRIPTS" "$PKG" "$ROOT/dist/pkg-check"
-mkdir -p "$UNIVERSAL"
+rm -rf "$ARM_BUILD" "$X86_BUILD" "$UNIVERSAL" "$SCRIPTS" \
+    "$ROOT/dist/pkg-root" "$ROOT/dist/pkg-check" \
+    "$ROOT/dist/pkg-root-arm64" "$ROOT/dist/pkg-root-x86_64" \
+    "$ROOT/dist/pkg-check-arm64" "$ROOT/dist/pkg-check-x86_64" \
+    "$ROOT/dist/mac_openfan-${VERSION}-arm64.pkg" \
+    "$ROOT/dist/mac_openfan-${VERSION}-x86_64.pkg" \
+    "$ROOT/dist/mac_openfan-${VERSION}.pkg"
+mkdir -p "$UNIVERSAL" "$SCRIPTS"
 
-# Build both slices explicitly so the same pkg works on Intel and Apple Silicon.
+# Build thin binaries for both architectures explicitly.
 swift build -c release --triple arm64-apple-macosx13.0 --scratch-path "$ARM_BUILD"
 swift build -c release --triple x86_64-apple-macosx13.0 --scratch-path "$X86_BUILD"
-
 for tool in fancurved fanctl mac_openfan; do
     strip -x "$ARM_BUILD/release/$tool" "$X86_BUILD/release/$tool"
-    lipo -create -output "$UNIVERSAL/$tool" \
-        "$ARM_BUILD/release/$tool" "$X86_BUILD/release/$tool"
 done
 
+# build-app.sh supplies the App bundle template; each package replaces its
+# executable with the thin binary for the selected architecture.
+lipo -create -output "$UNIVERSAL/mac_openfan" \
+    "$ARM_BUILD/release/mac_openfan" "$X86_BUILD/release/mac_openfan"
 MAC_OPENFAN_SKIP_BUILD=1 MAC_OPENFAN_BINARY="$UNIVERSAL/mac_openfan" \
     ./scripts/build-app.sh
-codesign --force --sign - "$UNIVERSAL/fancurved"
-codesign --force --sign - "$UNIVERSAL/fanctl"
-
-mkdir -p "$PAYLOAD/Applications" "$PAYLOAD/usr/local/libexec" \
-    "$PAYLOAD/usr/local/bin" "$PAYLOAD/Library/LaunchDaemons" "$SCRIPTS"
-
-cp -R "$ROOT/dist/mac_openfan.app" "$PAYLOAD/Applications/mac_openfan.app"
-install -m 755 "$UNIVERSAL/fancurved" "$PAYLOAD/usr/local/libexec/fancurved"
-install -m 755 "$UNIVERSAL/fanctl" "$PAYLOAD/usr/local/bin/fanctl"
-install -m 644 config/mac_openfan.json "$PAYLOAD/usr/local/libexec/mac_openfan-default.json"
-install -m 644 LaunchDaemons/com.local.mac_openfan.plist \
-    "$PAYLOAD/Library/LaunchDaemons/com.local.mac_openfan.plist"
 
 cat > "$SCRIPTS/postinstall" <<'POSTINSTALL'
 #!/bin/bash
@@ -71,12 +62,39 @@ if [[ -n "${CONSOLE_USER:-}" && "$CONSOLE_USER" != "root" ]]; then
 fi
 POSTINSTALL
 chmod 755 "$SCRIPTS/postinstall"
-find "$PAYLOAD" "$SCRIPTS" -name '._*' -delete
 
-pkgbuild --root "$PAYLOAD" --scripts "$SCRIPTS" \
-    --filter '.*\._.*' \
-    --identifier com.local.mac_openfan --version "$VERSION" \
-    --install-location / --ownership recommended "$PKG"
+for arch in arm64 x86_64; do
+    if [[ "$arch" == "arm64" ]]; then
+        BUILD_DIR="$ARM_BUILD"
+    else
+        BUILD_DIR="$X86_BUILD"
+    fi
+    PAYLOAD="$ROOT/dist/pkg-root-$arch"
+    CHECK_DIR="$ROOT/dist/pkg-check-$arch"
+    PKG="$ROOT/dist/mac_openfan-${VERSION}-$arch.pkg"
 
-pkgutil --expand-full "$PKG" "$ROOT/dist/pkg-check"
-echo "built: $PKG"
+    rm -rf "$PAYLOAD" "$CHECK_DIR" "$PKG"
+    mkdir -p "$PAYLOAD/Applications" "$PAYLOAD/usr/local/libexec" \
+        "$PAYLOAD/usr/local/bin" "$PAYLOAD/Library/LaunchDaemons"
+
+    cp -R "$ROOT/dist/mac_openfan.app" "$PAYLOAD/Applications/mac_openfan.app"
+    cp "$BUILD_DIR/release/mac_openfan" \
+        "$PAYLOAD/Applications/mac_openfan.app/Contents/MacOS/mac_openfan"
+    codesign --force --deep --sign - "$PAYLOAD/Applications/mac_openfan.app"
+
+    install -m 755 "$BUILD_DIR/release/fancurved" "$PAYLOAD/usr/local/libexec/fancurved"
+    install -m 755 "$BUILD_DIR/release/fanctl" "$PAYLOAD/usr/local/bin/fanctl"
+    codesign --force --sign - "$PAYLOAD/usr/local/libexec/fancurved"
+    codesign --force --sign - "$PAYLOAD/usr/local/bin/fanctl"
+    install -m 644 config/mac_openfan.json "$PAYLOAD/usr/local/libexec/mac_openfan-default.json"
+    install -m 644 LaunchDaemons/com.local.mac_openfan.plist \
+        "$PAYLOAD/Library/LaunchDaemons/com.local.mac_openfan.plist"
+
+    find "$PAYLOAD" "$SCRIPTS" -name '._*' -delete
+    pkgbuild --root "$PAYLOAD" --scripts "$SCRIPTS" \
+        --filter '.*\._.*' \
+        --identifier com.local.mac_openfan --version "$VERSION" \
+        --install-location / --ownership recommended "$PKG"
+    pkgutil --expand-full "$PKG" "$CHECK_DIR"
+    echo "built: $PKG"
+done
