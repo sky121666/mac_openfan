@@ -33,7 +33,7 @@ swift build -c release
 swift test
 .build/release/fancurved --config config/mac_openfan.json --dry-run
 ./scripts/build-app.sh
-./scripts/package-pkg.sh
+./scripts/package-dmg.sh
 ```
 
 ## インストール
@@ -54,16 +54,16 @@ fanctl fixed 3000
 
 ## 無料のインストーラー配布
 
-GitHub Releases で直接インストールできる 2 つの macOS Installer パッケージを配布します。Apple Silicon 用は `mac_openfan-0.1.0-arm64.pkg`、Intel Mac 用は `mac_openfan-0.1.0-x86_64.pkg` です。Mac のアーキテクチャに合った pkg を選択してください。各 pkg には ad-hoc 署名済みの App、`fancurved`、`fanctl` が含まれ、有料の Apple Developer Program は不要です。ダウンロード後、対応する pkg をダブルクリックしてインストールしてください。pkg が macOS から「信頼できない」または「未確認の開発者から」表示された場合は、まず出所を確認してください。自分で信頼する場合は、pkg を右クリックして「開く」を選択するか、次のコードで quarantine を解除します。
+GitHub Releases で直接利用できる 2 つの macOS DMG を配布します。Apple Silicon 用は `mac_openfan-0.1.0-arm64.dmg`、Intel Mac 用は `mac_openfan-0.1.0-x86_64.dmg` です。GitHub Releases は `.app` ディレクトリを直接アップロードできないため、対応する DMG をダブルクリックしてマウントし、`mac_openfan.app` を `/Applications` にドラッグしてください。マウントされたディレクトリで `sudo ./install.sh` を実行すると、App、デーモン、CLI もまとめてインストールできます。各 DMG には ad-hoc 署名済みの App、`fancurved`、`fanctl` が含まれ、有料の Apple Developer Program は不要です。DMG が macOS から「信頼できない」または「未確認の開発者から」表示された場合は、まず出所を確認してください。自分で信頼する場合は、DMG を右クリックして「開く」を選択するか、次のコードで quarantine を解除します。
 
 ```bash
-xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0-arm64.pkg
-xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0-x86_64.pkg
+xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0-arm64.dmg
+xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0-x86_64.dmg
 # インストール後も App がブロックされる場合:
 xattr -dr com.apple.quarantine /Applications/mac_openfan.app
 ```
 
-完全な Developer ID 署名と公証には有料の開発者アカウントが必要です。無料の pkg 配布では上記の quarantine 制限が残ります。pkg の quarantine を解除するときは、Mac のアーキテクチャに合った 1 つの xattr コマンドだけを実行してください。
+完全な Developer ID 署名と公証には有料の開発者アカウントが必要です。無料の DMG 配布では上記の quarantine 制限が残ります。DMG の quarantine を解除するときは、Mac のアーキテクチャに合った 1 つの xattr コマンドだけを実行してください。
 
 ## ハードウェア互換性
 

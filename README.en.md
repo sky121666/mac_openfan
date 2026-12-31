@@ -33,7 +33,7 @@ swift build -c release
 swift test
 .build/release/fancurved --config config/mac_openfan.json --dry-run
 ./scripts/build-app.sh
-./scripts/package-pkg.sh
+./scripts/package-dmg.sh
 ```
 
 ## Install
@@ -54,16 +54,16 @@ fanctl fixed 3000
 
 ## Free installer distribution
 
-GitHub Releases provides two separate macOS Installer packages: `mac_openfan-0.1.0-arm64.pkg` for Apple Silicon and `mac_openfan-0.1.0-x86_64.pkg` for Intel Macs. Choose the package matching your Mac architecture. Each package contains the ad-hoc signed App, `fancurved`, and `fanctl`, without a paid Apple Developer Program. Download and double-click the appropriate pkg to install. If macOS marks the pkg as “untrusted” or “from an unidentified developer”, confirm its source first. If you trust it yourself, right-click the pkg and choose “Open”, or clear the quarantine with code:
+GitHub Releases provides two separate macOS DMGs: `mac_openfan-0.1.0-arm64.dmg` for Apple Silicon and `mac_openfan-0.1.0-x86_64.dmg` for Intel Macs. GitHub Releases cannot upload an `.app` directory directly, so double-click the appropriate DMG to mount it, then drag `mac_openfan.app` to `/Applications`. You can also run `sudo ./install.sh` inside the mounted volume to install the App, daemon, and CLI. Each DMG contains the ad-hoc signed App, `fancurved`, and `fanctl`, without a paid Apple Developer Program. If macOS marks the DMG as “untrusted” or “from an unidentified developer”, confirm its source first. If you trust it yourself, right-click the DMG and choose “Open”, or clear the quarantine with code:
 
 ```bash
-xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0-arm64.pkg
-xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0-x86_64.pkg
+xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0-arm64.dmg
+xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0-x86_64.dmg
 # If the App is still blocked after installation:
 xattr -dr com.apple.quarantine /Applications/mac_openfan.app
 ```
 
-Full Developer ID signing and notarization still require a paid developer account; the free pkg option retains the quarantine limitation above. When clearing the pkg quarantine, run only the xattr command matching your Mac architecture.
+Full Developer ID signing and notarization still require a paid developer account; the free DMG option retains the quarantine limitation above. When clearing the DMG quarantine, run only the xattr command matching your Mac architecture.
 
 ## Hardware compatibility
 
