@@ -8,24 +8,38 @@ export COPYFILE_DISABLE=1
 
 VERSION="0.1.0"
 PKG_NAME="mac_openfan-${VERSION}.pkg"
+ARM_BUILD="$ROOT/dist/build-arm64"
+X86_BUILD="$ROOT/dist/build-x86_64"
+UNIVERSAL="$ROOT/dist/universal"
 PAYLOAD="$ROOT/dist/pkg-root"
 SCRIPTS="$ROOT/dist/pkg-scripts"
 PKG="$ROOT/dist/$PKG_NAME"
 
-swift build -c release
-./scripts/build-app.sh
+rm -rf "$ARM_BUILD" "$X86_BUILD" "$UNIVERSAL" \
+    "$PAYLOAD" "$SCRIPTS" "$PKG" "$ROOT/dist/pkg-check"
+mkdir -p "$UNIVERSAL"
 
-strip -x .build/release/fancurved .build/release/fanctl
-codesign --force --sign - .build/release/fancurved
-codesign --force --sign - .build/release/fanctl
+# Build both slices explicitly so the same pkg works on Intel and Apple Silicon.
+swift build -c release --triple arm64-apple-macosx13.0 --scratch-path "$ARM_BUILD"
+swift build -c release --triple x86_64-apple-macosx13.0 --scratch-path "$X86_BUILD"
 
-rm -rf "$PAYLOAD" "$SCRIPTS" "$PKG" "$ROOT/dist/pkg-check"
+for tool in fancurved fanctl mac_openfan; do
+    strip -x "$ARM_BUILD/release/$tool" "$X86_BUILD/release/$tool"
+    lipo -create -output "$UNIVERSAL/$tool" \
+        "$ARM_BUILD/release/$tool" "$X86_BUILD/release/$tool"
+done
+
+MAC_OPENFAN_SKIP_BUILD=1 MAC_OPENFAN_BINARY="$UNIVERSAL/mac_openfan" \
+    ./scripts/build-app.sh
+codesign --force --sign - "$UNIVERSAL/fancurved"
+codesign --force --sign - "$UNIVERSAL/fanctl"
+
 mkdir -p "$PAYLOAD/Applications" "$PAYLOAD/usr/local/libexec" \
     "$PAYLOAD/usr/local/bin" "$PAYLOAD/Library/LaunchDaemons" "$SCRIPTS"
 
 cp -R "$ROOT/dist/mac_openfan.app" "$PAYLOAD/Applications/mac_openfan.app"
-install -m 755 .build/release/fancurved "$PAYLOAD/usr/local/libexec/fancurved"
-install -m 755 .build/release/fanctl "$PAYLOAD/usr/local/bin/fanctl"
+install -m 755 "$UNIVERSAL/fancurved" "$PAYLOAD/usr/local/libexec/fancurved"
+install -m 755 "$UNIVERSAL/fanctl" "$PAYLOAD/usr/local/bin/fanctl"
 install -m 644 config/mac_openfan.json "$PAYLOAD/usr/local/libexec/mac_openfan-default.json"
 install -m 644 LaunchDaemons/com.local.mac_openfan.plist \
     "$PAYLOAD/Library/LaunchDaemons/com.local.mac_openfan.plist"

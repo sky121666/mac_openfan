@@ -54,7 +54,7 @@ fanctl fixed 3000
 
 ## 無料のインストーラー配布
 
-GitHub Releases で直接インストールできる `mac_openfan-0.1.0.pkg`（macOS Installer パッケージ）を配布します。ad-hoc 署名済みの App、`fancurved`、`fanctl` を含み、有料の Apple Developer Program は不要です。ダウンロード後、pkg をダブルクリックしてインストールしてください。pkg が macOS から「信頼できない」または「未確認の開発者から」表示された場合は、まず出所を確認してください。自分で信頼する場合は、pkg を右クリックして「開く」を選択するか、次のコードで quarantine を解除します。
+GitHub Releases で直接インストールできる `mac_openfan-0.1.0.pkg`（macOS Installer パッケージ）を配布します。ad-hoc 署名済みの App、`fancurved`、`fanctl` は Intel x86_64 と Apple Silicon arm64 の両方を含む universal バイナリなので、Mac のアーキテクチャ別にダウンロードする必要はありません。有料の Apple Developer Program も不要です。ダウンロード後、pkg をダブルクリックしてインストールしてください。pkg が macOS から「信頼できない」または「未確認の開発者から」表示された場合は、まず出所を確認してください。自分で信頼する場合は、pkg を右クリックして「開く」を選択するか、次のコードで quarantine を解除します。
 
 ```bash
 xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0.pkg

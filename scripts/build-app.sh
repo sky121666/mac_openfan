@@ -4,14 +4,21 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-swift build -c release --product mac_openfan \
-    -Xswiftc -Osize \
-    -Xlinker -dead_strip
+if [[ "${MAC_OPENFAN_SKIP_BUILD:-0}" != "1" ]]; then
+    swift build -c release --product mac_openfan \
+        -Xswiftc -Osize \
+        -Xlinker -dead_strip
+fi
 APP="$ROOT/dist/mac_openfan.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-cp ".build/release/mac_openfan" "$APP/Contents/MacOS/mac_openfan"
+BINARY="${MAC_OPENFAN_BINARY:-$ROOT/.build/release/mac_openfan}"
+if [[ ! -x "$BINARY" ]]; then
+    echo "mac_openfan binary not found: $BINARY" >&2
+    exit 1
+fi
+cp "$BINARY" "$APP/Contents/MacOS/mac_openfan"
 
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
