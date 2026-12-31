@@ -1,0 +1,48 @@
+{
+  "loop_interval_seconds": 2.0,
+  "fan_index": 0,
+  "groups": [
+    {
+      "name": "cpu",
+      "mode": "average",
+      "keys": [
+        "Tp01", "Tp0H", "Tp0P", "Tp0X",
+        "Tp1j", "Tp1z", "Tp25", "Tp2B",
+        "Tp09", "Tp1t", "Tp0e", "Tp2J",
+        "Te05", "Te0S"
+      ]
+    },
+    {
+      "name": "gpu",
+      "mode": "average",
+      "keys": ["Tg05", "Tg0S", "Tg0k", "Tg0z"]
+    },
+    {
+      "name": "memory",
+      "mode": "max",
+      "keys": ["Tm0p", "Tm1p"]
+    },
+    {
+      "name": "power",
+      "mode": "max",
+      "keys": ["TPSP", "TPSD"]
+    }
+  ],
+  "curve": [
+    {"temp_c": 40, "rpm": 1000},
+    {"temp_c": 60, "rpm": 1200},
+    {"temp_c": 75, "rpm": 2000},
+    {"temp_c": 85, "rpm": 3200},
+    {"temp_c": 95, "rpm": 4500},
+    {"temp_c": 100, "rpm": 4900}
+  ],
+  "hysteresis_celsius": 2.5,
+  "rpm_deadband": 50,
+  "ema_alpha": 0.35,
+  "fast_attack_delta_celsius": 3.0,
+  "max_ramp_up_rpm_per_sec": 400,
+  "max_ramp_down_rpm_per_sec": 150,
+  "min_dwell_seconds": 3.0,
+  "emergency_temp_celsius": 100.0,
+  "stale_timeout_seconds": 10.0
+}
