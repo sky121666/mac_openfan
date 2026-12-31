@@ -33,6 +33,7 @@ swift build -c release
 swift test
 .build/release/fancurved --config config/mac_openfan.json --dry-run
 ./scripts/build-app.sh
+./scripts/package-pkg.sh
 ```
 
 ## インストール
@@ -51,15 +52,17 @@ fanctl auto
 fanctl fixed 3000
 ```
 
-## 無料の事前ビルド配布
+## 無料のインストーラー配布
 
-GitHub Releases で ad-hoc 署名済みの App、`fancurved`、`fanctl` を配布します。有料の Apple Developer Program は不要です。ダウンロードしたインストールパッケージが macOS から「信頼できない」または「未確認の開発者から」表示された場合は、まず出所を確認してください。自分で信頼する場合は、App を右クリックして「開く」を選択するか、次のコードで quarantine を解除します。
+GitHub Releases で直接インストールできる `mac_openfan-0.1.0.pkg`（macOS Installer パッケージ）を配布します。ad-hoc 署名済みの App、`fancurved`、`fanctl` を含み、有料の Apple Developer Program は不要です。ダウンロード後、pkg をダブルクリックしてインストールしてください。pkg が macOS から「信頼できない」または「未確認の開発者から」表示された場合は、まず出所を確認してください。自分で信頼する場合は、pkg を右クリックして「開く」を選択するか、次のコードで quarantine を解除します。
 
 ```bash
+xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0.pkg
+# インストール後も App がブロックされる場合:
 xattr -dr com.apple.quarantine /Applications/mac_openfan.app
 ```
 
-完全な Developer ID 署名と公証には有料の開発者アカウントが必要です。無料の事前ビルド配布では上記の quarantine 制限が残ります。
+完全な Developer ID 署名と公証には有料の開発者アカウントが必要です。無料の pkg 配布では上記の quarantine 制限が残ります。
 
 ## ハードウェア互換性
 

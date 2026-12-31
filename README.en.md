@@ -33,6 +33,7 @@ swift build -c release
 swift test
 .build/release/fancurved --config config/mac_openfan.json --dry-run
 ./scripts/build-app.sh
+./scripts/package-pkg.sh
 ```
 
 ## Install
@@ -51,15 +52,17 @@ fanctl auto
 fanctl fixed 3000
 ```
 
-## Free prebuilt distribution
+## Free installer distribution
 
-GitHub Releases provides ad-hoc signed App, `fancurved`, and `fanctl` binaries without a paid Apple Developer Program. If macOS marks the downloaded package as “untrusted” or “from an unidentified developer”, confirm its source first. If you trust it yourself, right-click the App and choose “Open”, or clear the quarantine with code:
+GitHub Releases provides the directly installable `mac_openfan-0.1.0.pkg` macOS Installer package, including the ad-hoc signed App, `fancurved`, and `fanctl`, without a paid Apple Developer Program. Download it and double-click the pkg to install. If macOS marks the pkg as “untrusted” or “from an unidentified developer”, confirm its source first. If you trust it yourself, right-click the pkg and choose “Open”, or clear the quarantine with code:
 
 ```bash
+xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0.pkg
+# If the App is still blocked after installation:
 xattr -dr com.apple.quarantine /Applications/mac_openfan.app
 ```
 
-Full Developer ID signing and notarization still require a paid developer account; the free prebuilt option retains the quarantine limitation above.
+Full Developer ID signing and notarization still require a paid developer account; the free pkg option retains the quarantine limitation above.
 
 ## Hardware compatibility
 

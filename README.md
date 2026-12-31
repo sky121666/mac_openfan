@@ -33,6 +33,7 @@ swift build -c release
 swift test
 .build/release/fancurved --config config/mac_openfan.json --dry-run
 ./scripts/build-app.sh
+./scripts/package-pkg.sh
 ```
 
 ## 安装
@@ -51,15 +52,17 @@ fanctl auto
 fanctl fixed 3000
 ```
 
-## 免费预编译分发
+## 免费安装包分发
 
-GitHub Releases 提供 ad-hoc 签名的 App、`fancurved` 和 `fanctl`，无需付费 Apple Developer Program。如果下载的安装包被 macOS 标为“不可信”或“来自未识别的开发者”，请先确认来源。你自行信任后，可右键 App 选择“打开”，或使用代码清除 quarantine：
+GitHub Releases 提供可直接安装的 `mac_openfan-0.1.0.pkg`（macOS Installer 包），包含 ad-hoc 签名的 App、`fancurved` 和 `fanctl`，无需付费 Apple Developer Program。下载后双击 pkg 即可安装。如果 pkg 被 macOS 标为“不可信”或“来自未识别的开发者”，请先确认来源。你自行信任后，可右键 pkg 选择“打开”，或使用代码清除 quarantine：
 
 ```bash
+xattr -dr com.apple.quarantine ~/Downloads/mac_openfan-0.1.0.pkg
+# 安装后若 App 仍被拦截：
 xattr -dr com.apple.quarantine /Applications/mac_openfan.app
 ```
 
-完整 Developer ID 签名和公证分发仍需要付费开发者账号；免费预编译方案保留上述 quarantine 限制。
+完整 Developer ID 签名和公证分发仍需要付费开发者账号；免费 pkg 方案保留上述 quarantine 限制。
 
 ## 硬件兼容性
 
